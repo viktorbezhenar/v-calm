@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-21
+
+### Fixed
+
+- Updates now show up on the first open: the app checks for a new release whenever it comes back to the foreground and reloads into it once it's idle on the home screen (never during a session or the bedtime fade).
+
 ## [0.3.0] - 2026-11-21
 
 ### Added

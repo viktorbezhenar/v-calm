@@ -8,7 +8,7 @@ import { load, save, requestPersistence } from './storage.js';
 import { keepAwake, allowSleep } from './wakelock.js';
 import { createShimmer } from './shimmer.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 
 /** Orb diameter at full inhale, as a fraction of the stage (matches CSS inset). */
 const ORB_FRACTION = 0.88;
@@ -26,6 +26,8 @@ let active = null;
 let starting = false;
 let swapping = false;
 let sleepTimer = 0;
+/** A new release has taken over; reload as soon as we're idle on the home screen. */
+let updateReady = false;
 
 /** One <audio> element for every session: iOS keeps it playing on the lock screen. */
 const player = $('player');
@@ -68,6 +70,12 @@ function paint(el, program) {
 function show(screen) {
   for (const id of ['home', 'session', 'done']) $(id).hidden = id !== screen;
   window.scrollTo(0, 0);
+  reloadIfIdle();
+}
+
+/** Never interrupt a session or the bedtime fade: only reload on an idle home screen. */
+function reloadIfIdle() {
+  if (updateReady && !$('home').hidden && !active && !starting) location.reload();
 }
 
 function greeting(date = new Date()) {
@@ -482,5 +490,22 @@ recoverPending();
 renderHome();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+  // The page runs from the old cache while a new release installs in the background.
+  // When the new worker takes over (sw.js: skipWaiting + clients.claim), reload into it.
+  // No controller yet means a first install: the page is already current.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || updateReady) return;
+    updateReady = true;
+    reloadIfIdle();
+  });
+  navigator.serviceWorker
+    .register('/sw.js')
+    .then((reg) => {
+      // iOS resumes a home-screen app instead of relaunching it, so check on every return.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    })
+    .catch(() => {});
 }

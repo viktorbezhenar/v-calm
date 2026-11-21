@@ -2,7 +2,7 @@
  * Bump VERSION on every release — that is what makes phones pick up the update.
  * test/sw-assets.test.js fails if a file in app/ is missing from ASSETS. */
 
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const CACHE = `vcalm-${VERSION}`;
 
 const ASSETS = [
