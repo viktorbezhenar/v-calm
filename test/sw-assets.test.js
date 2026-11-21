@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const APP = new URL('../app/', import.meta.url).pathname;
+const APP = fileURLToPath(new URL('../app/', import.meta.url));
 // Served but deliberately not precached.
 const NOT_PRECACHED = new Set(['/index.html', '/sw.js', '/_headers', '/robots.txt']);
 

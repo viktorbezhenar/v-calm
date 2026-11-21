@@ -8,7 +8,7 @@ import { load, save, requestPersistence } from './storage.js';
 import { keepAwake, allowSleep } from './wakelock.js';
 import { createShimmer } from './shimmer.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 /** Orb diameter at full inhale, as a fraction of the stage (matches CSS inset). */
 const ORB_FRACTION = 0.88;
@@ -107,7 +107,40 @@ function renderHome() {
     repeat.hidden = true;
   }
 
-  $('programs').replaceChildren(...PROGRAMS.map(programCard));
+  $('programs').replaceChildren(...PROGRAMS.map(programCard), ...LINKS.map(linkCard));
+}
+
+/** Outside guided sessions, opened in YouTube (the app ships no third-party audio). */
+const LINKS = [
+  {
+    name: 'Headspace Progressive Muscle Release 40 min',
+    technique: 'Guided meditation',
+    tagline: 'Opens in YouTube',
+    href: 'https://www.youtube.com/watch?v=1zNm-LW1Nqo',
+    colors: { bg: ['#2b3563', '#1b2440'], orb: ['#f6d58e', '#8c7be8'] },
+  },
+];
+
+function linkCard(l) {
+  const li = h(
+    'li',
+    { class: 'card link-card' },
+    h(
+      'a',
+      { class: 'card-main', href: l.href, target: '_blank', rel: 'noopener noreferrer' },
+      h('span', { class: 'card-orb', 'aria-hidden': 'true' }),
+      h(
+        'span',
+        { class: 'card-text' },
+        h('span', { class: 'card-name' }, l.name),
+        h('span', { class: 'card-tech' }, l.technique),
+        h('span', { class: 'card-tag' }, l.tagline),
+      ),
+      h('span', { class: 'ext', 'aria-hidden': 'true' }),
+    ),
+  );
+  paint(li, l);
+  return li;
 }
 
 function programCard(p) {
@@ -167,6 +200,7 @@ function programCard(p) {
 function toggle(id) {
   openId = openId === id ? null : id;
   for (const li of $('programs').children) {
+    if (!li.dataset.id) continue; // link cards don't expand
     const open = li.dataset.id === openId;
     li.classList.toggle('open', open);
     li.querySelector('.card-main').setAttribute('aria-expanded', String(open));

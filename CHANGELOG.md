@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-21
+
+### Added
+
+- Last item on the home screen: a link to the Headspace Progressive Muscle Release (40 min) guided meditation, which opens in YouTube.
+
 ## [0.2.0] - 2026-10-23
 
 ### Added
